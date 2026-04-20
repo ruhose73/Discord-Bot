@@ -290,7 +290,7 @@ docker compose up -d
 
 Это поднимет два контейнера:
 - **`discord-rabbitmq`** — RabbitMQ с management UI на `http://localhost:15672` (логин: `guest` / `guest`)
-- **`discord-app`** — NestJS-приложение`
+- **`discord-app`** — NestJS-приложение
 
 Приложение стартует автоматически после того, как RabbitMQ пройдёт healthcheck.
 
@@ -316,14 +316,6 @@ docker compose down -v
 npm install
 npm run start:dev
 ```
-
----
-
-## API
-
-### `GET /health`
-
-Liveness probe. Возвращает `200 OK`.
 
 ---
 
