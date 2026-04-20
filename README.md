@@ -321,26 +321,6 @@ npm run start:dev
 
 ## API
 
-### `POST /webhook`
-
-Ставит вебхук в очередь. Возвращает `202 Accepted` немедленно — доставка асинхронная.
-
-```json
-{
-  "webhookUrl": "https://discord.com/api/webhooks/123456789/token",
-  "payload": {
-    "embeds": [
-      {
-        "title": "New User Registration",
-        "description": "User `3fa85f64-...` has successfully registered.",
-        "color": 5763207,
-        "footer": { "text": "Message 1/1" }
-      }
-    ]
-  }
-}
-```
-
 ### `GET /health`
 
 Liveness probe. Возвращает `200 OK`.
