@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: discord-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${AMQP_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${AMQP_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  app:
+    build: .
+    container_name: discord-app
+    environment:
+      PORT: ${PORT:-3000}
+      AMQP_PROTOCOL: ${AMQP_PROTOCOL:-amqp}
+      AMQP_HOST: rabbitmq
+      AMQP_PORT: ${AMQP_PORT:-5672}
+      AMQP_USERNAME: ${AMQP_USERNAME:-guest}
+      AMQP_PASSWORD: ${AMQP_PASSWORD:-guest}
+      AMQP_VHOST: ${AMQP_VHOST:-/}
+      AMQP_HEARTBEAT: ${AMQP_HEARTBEAT:-60}
+      AMQP_RECONNECT_DELAY: ${AMQP_RECONNECT_DELAY:-1000}
+      AMQP_MAX_RECONNECT_ATTEMPTS: ${AMQP_MAX_RECONNECT_ATTEMPTS:-10}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL}
+      WEBHOOK_SEND_INTERVAL_MS: ${WEBHOOK_SEND_INTERVAL_MS}
+      WEBHOOK_DEFAULT_RETRY_DELAY_MS: ${WEBHOOK_DEFAULT_RETRY_DELAY_MS}
+      WEBHOOK_MAX_ATTEMPTS: ${WEBHOOK_MAX_ATTEMPTS}
+    ports:
+      - "3000:3000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  app-network:
+    driver: bridge
